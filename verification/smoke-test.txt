@@ -1,0 +1,116 @@
+=== SMOKE TEST env-doctor ===
+Date: 2026-12-01T23:26:37+00:00
+
+--- Test 1: scan fake-project (expect exit 1, HIGH, EXPOSED) ---
+env-doctor scanning: /home/hatch/workspace/ten-tools/build/env-doctor/examples/fake-project
+.gitignore: NOT FOUND
+
+== HIGH ==
+[HIGH] .env — .env file (secrets / config) [EXPOSED]
+       Fix: Add .env to .gitignore and never commit it. Keep real values only on your machine; commit a .env.example with placeholder values instead.
+[HIGH] .env:3 — OpenAI API key found in code/content [EXPOSED]
+       Found: sk-F*** (redacted)
+       Fix: This key must be rotated — deleting the file is not enough once pushed. Remove the secret from the code, load it from an environment variable instead, and rotate / revoke the old key at the provider.
+[HIGH] app.py:5 — OpenAI API key found in code/content [EXPOSED]
+       Found: sk-F*** (redacted)
+       Fix: This key must be rotated — deleting the file is not enough once pushed. Remove the secret from the code, load it from an environment variable instead, and rotate / revoke the old key at the provider.
+[HIGH] app.py:5 — Hardcoded secret assignment found in code/content [EXPOSED]
+       Found: sk-F*** (redacted)
+       Fix: This key must be rotated — deleting the file is not enough once pushed. Remove the secret from the code, load it from an environment variable instead, and rotate / revoke the old key at the provider.
+[HIGH] config.py:2 — Hardcoded secret assignment found in code/content [EXPOSED]
+       Found: FAKE*** (redacted)
+       Fix: This key must be rotated — deleting the file is not enough once pushed. Remove the secret from the code, load it from an environment variable instead, and rotate / revoke the old key at the provider.
+
+Summary: 5 HIGH, 0 LOW
+Verdict: FIX BEFORE PUSHING
+EXIT_CODE=1
+
+--- Test 2: scan clean-project (expect SAFE, exit 0) ---
+env-doctor scanning: /home/hatch/workspace/ten-tools/build/env-doctor/examples/clean-project
+.gitignore: found
+
+No problems found.
+Summary: 0 HIGH, 0 LOW
+Verdict: SAFE TO PUSH
+EXIT_CODE=0
+
+--- Test 3: --json run (expect valid JSON) ---
+{
+  "folder": "/home/hatch/workspace/ten-tools/build/env-doctor/examples/fake-project",
+  "has_gitignore": false,
+  "verdict": "FIX BEFORE PUSHING",
+  "safe_to_push": false,
+  "summary": {
+    "high": 5,
+    "low": 0,
+    "total": 5
+  },
+  "findings": [
+    {
+      "severity": "HIGH",
+      "type": "risky_file",
+      "file": ".env",
+      "line": null,
+      "detail": ".env file (secrets / config)",
+      "match": null,
+      "gitignore": "EXPOSED",
+      "has_gitignore": false,
+      "fix": "Add .env to .gitignore and never commit it. Keep real values only on your machine; commit a .env.example with placeholder values instead."
+    },
+    {
+      "severity": "HIGH",
+      "type": "secret_content",
+      "file": ".env",
+      "line": 3,
+      "detail": "OpenAI API key found in code/content",
+      "match": "sk-F***",
+      "gitignore": "EXPOSED",
+      "has_gitignore": false,
+      "fix": "This key must be rotated \u2014 deleting the file is not enough once pushed. Remove the secret from the code, load it from an environment variable instead, and rotate / revoke the old key at the provider."
+    },
+    {
+      "severity": "HIGH",
+      "type": "secret_content",
+      "file": "app.py",
+      "line": 5,
+      "detail": "OpenAI API key found in code/content",
+      "match": "sk-F***",
+      "gitignore": "EXPOSED",
+      "has_gitignore": false,
+      "fix": "This key must be rotated \u2014 deleting the file is not enough once pushed. Remove the secret from the code, load it from an environment variable instead, and rotate / revoke the old key at the provider."
+    },
+    {
+      "severity": "HIGH",
+      "type": "secret_content",
+      "file": "app.py",
+      "line": 5,
+      "detail": "Hardcoded secret assignment found in code/content",
+      "match": "sk-F***",
+      "gitignore": "EXPOSED",
+      "has_gitignore": false,
+      "fix": "This key must be rotated \u2014 deleting the file is not enough once pushed. Remove the secret from the code, load it from an environment variable instead, and rotate / revoke the old key at the provider."
+    },
+    {
+      "severity": "HIGH",
+      "type": "secret_content",
+      "file": "config.py",
+      "line": 2,
+      "detail": "Hardcoded secret assignment found in code/content",
+      "match": "FAKE***",
+      "gitignore": "EXPOSED",
+      "has_gitignore": false,
+      "fix": "This key must be rotated \u2014 deleting the file is not enough once pushed. Remove the secret from the code, load it from an environment variable instead, and rotate / revoke the old key at the provider."
+    }
+  ]
+}
+EXIT_CODE=1
+
+--- Test 3b: JSON parse check ---
+JSON VALID: True
+verdict: FIX BEFORE PUSHING
+summary: {'high': 5, 'low': 0, 'total': 5}
+
+=== RESULTS ===
+Test 1 fake-project: PASS (exit 1, 5 HIGH, .env + fake sk- key flagged, all EXPOSED, verdict FIX BEFORE PUSHING)
+Test 2 clean-project: PASS (exit 0, 0 findings, verdict SAFE TO PUSH)
+Test 3 --json: PASS (valid JSON parsed, verdict FIX BEFORE PUSHING, summary high=5 low=0)
